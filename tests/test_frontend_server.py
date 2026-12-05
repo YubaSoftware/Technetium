@@ -59,10 +59,23 @@ class SanitizationTests(unittest.TestCase):
         }, links)
         self.assertIn('data-technetium-url="https://example.test/docs/guide"', rendered)
         self.assertIn('/api/resource?url=https%3A%2F%2Fexample.test%2Fdocs%2Fsite.css', rendered)
+        self.assertIn('referer=https%3A%2F%2Fexample.test%2Fdocs%2F', rendered)
         self.assertIn('/api/resource?url=https%3A%2F%2Fexample.test%2Fimage.png', rendered)
         self.assertIn('<p>Visible</p>', rendered)
         self.assertNotIn('parent.document', rendered)
         self.assertNotIn('onerror', rendered)
+
+    def test_renders_no_script_fallback_content(self):
+        source = (
+            '<html><body><noscript><p>Please enable JavaScript.</p></noscript>'
+            '<div id="app"></div></body></html>'
+        )
+        rendered, _, _ = frontend_server.sanitize_html(
+            source, 'https://example.test/')
+
+        self.assertIn('<p>Please enable JavaScript.</p>', rendered)
+        self.assertNotIn('<noscript>', rendered)
+        self.assertNotIn('</noscript>', rendered)
 
     def test_css_rewriting_preserves_safe_properties_and_proxies_assets(self):
         stylesheet = (
@@ -108,6 +121,7 @@ class FrontendAPITests(unittest.TestCase):
         self.assertEqual(response.status, 200)
         self.assertIn('Technetium', page)
         self.assertIn("script-src 'self'", policy)
+        self.assertIn("style-src 'self' 'unsafe-inline'", policy)
 
         with urlopen(self.base_url + '/js/page-bridge.js', timeout=3) as response:
             bridge = response.read().decode('utf-8')
@@ -171,6 +185,28 @@ class FrontendAPITests(unittest.TestCase):
         self.assertNotIn('secret', json.dumps(data))
         self.assertEqual(entry['kind'], 'page')
         self.assertEqual(entry['status'], 200)
+
+    def test_resource_endpoint_forwards_referer_to_destination(self):
+        headers = Message()
+        headers['Content-Type'] = 'image/png'
+        target_url = 'https://cdn.example.test/image.png'
+        referer = 'https://example.test/page'
+        api_url = self.base_url + '/api/resource?' + urlencode({
+            'url': target_url,
+            'referer': referer,
+        })
+
+        with patch.object(frontend_server, '_host_is_public', return_value=True), \
+                patch.object(frontend_server, '_read_response',
+                             return_value=(target_url, 200, headers, b'png')) as read:
+            with urlopen(api_url, timeout=3) as response:
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.read(), b'png')
+
+        read.assert_called_once()
+        args, _ = read.call_args
+        self.assertEqual(args[0], target_url)
+        self.assertEqual(args[2], referer)
 
     def test_resource_endpoint_rewrites_css_and_allows_opaque_iframe_assets(self):
         headers = Message()

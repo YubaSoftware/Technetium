@@ -39,6 +39,7 @@ the 0.1 target; 0.1 is not yet complete.
 - [x] Return status, content type, selected headers, metadata, sanitized HTML,
       and resolved links.
 - [x] Restrict resource forwarding to supported image, CSS, and font types.
+- [x] Forward a validated page referer for proxied assets that require one.
 - [ ] Add automated tests that verify the actual proxy transport is used and
       redirect targets are revalidated.
 - [ ] Improve error reporting for disconnected proxy and destination timeouts.
@@ -51,6 +52,7 @@ the 0.1 target; 0.1 is not yet complete.
 - [x] Keep page rendering in a sandboxed iframe and route supported links
       through the frontend API.
 - [x] Rewrite supported CSS and image resources to the frontend resource API.
+- [x] Render `<noscript>` fallback content because remote scripts are disabled.
 - [x] Apply a dark purple Technetium theme.
 - [x] Add a local developer panel with page metadata, frontend messages, and
       proxied page/resource request diagnostics.

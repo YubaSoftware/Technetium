@@ -59,6 +59,8 @@ destination website.
   destinations are permitted. Local/private destinations are intentionally
   blocked.
 - **A page looks incomplete:** scripting, forms, embedded frames, and other
-  dynamic behaviors are disabled in this prototype.
+  dynamic behaviors are disabled in this prototype. Sites that need JavaScript
+  show their `<noscript>` fallback when they provide one; JavaScript-only
+  interfaces such as Scratch cannot be rendered fully.
 - **A module cannot be found:** run the commands from the repository root
   using `py -3 -m ...` as shown above.

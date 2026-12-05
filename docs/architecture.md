@@ -57,6 +57,9 @@ requests use `CONNECT` to create a byte tunnel.
   `links` (`text` and absolute `url`).
 - `GET /api/resource?url=<encoded-url>` serves supported image, CSS, and font
   resources after validation. CSS resource URLs are rewritten to this endpoint.
+  An optional `referer` parameter is forwarded to the destination so sites and
+  CDNs that require a same-page referer can serve their assets. The referer is
+  validated and stripped of its query string before it is sent.
 - `GET /api/debug/logs?limit=<count>` returns a bounded local request log for
   the developer panel. Query values and URL credentials are redacted; response
   bodies and request headers are not recorded.
@@ -82,9 +85,13 @@ remote JavaScript remains disabled.
 
 Fetched markup is sanitized and placed in an iframe with a sandbox that omits
 same-origin permission. Remote scripts, forms, nested frames, active SVG
-markup, and event-handler attributes are removed or blocked. A small
-frontend-owned click handler supports navigation for sanitized links. A
-content security policy restricts resources to the frontend resource API.
+markup, and event-handler attributes are removed or blocked. Because page
+scripts do not run, `<noscript>` fallback content is rendered instead of being
+left hidden; this gives JavaScript-dependent sites a visible explanation
+rather than a blank page when they provide one. A small frontend-owned click
+handler supports navigation for sanitized links. A content security policy
+restricts resources to the frontend resource API and allows the inline styles
+that sanitized pages rely on.
 
 The frontend server binds to loopback, checks the request Host, permits only
 HTTP/HTTPS on ports 80/443, rejects local/private DNS results, rechecks

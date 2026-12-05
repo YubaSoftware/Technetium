@@ -24,7 +24,8 @@ be shared there after launch.
 - A local developer panel for page metadata, frontend messages, and proxied
   page/resource request status and timing.
 - Basic HTML sanitization, isolated iframe rendering, relative-link handling,
-  redirect following, and proxied image/CSS/font resources.
+  redirect following, proxied image/CSS/font resources, and visible
+  `<noscript>` fallbacks for sites that require JavaScript.
 - Core HTTP request/response parsing and HTML metadata/link extraction.
 
 The prototype has important limitations: page scripts, forms, nested frames,
